@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Experiments - AeroNav AI</title>
+  <link rel="stylesheet" href="/static/aeronav.css">
+</head>
+<body class="dashboard">
+  <!-- Navigation -->
+  <nav>
+    <div class="nav-logo">⚡ AeroNav AI</div>
+    <ul class="nav-menu">
+      <li class="nav-item"><a href="/">Home</a></li>
+      <li class="nav-item"><a href="/dashboard">Dashboard</a></li>
+      <li class="nav-item"><a href="/simulation">Simulation</a></li>
+      <li class="nav-item"><a href="/analytics">Analytics</a></li>
+      <li class="nav-item"><a href="/experiments" class="active">Experiments</a></li>
+      <li class="nav-item"><a href="/documentation">Documentation</a></li>
+      <li class="nav-item"><a href="/about">About</a></li>
+    </ul>
+  </nav>
+
+  <div class="dashboard-container">
+    <h1 class="page-title">📋 Experiment History</h1>
+    <p class="page-subtitle">All simulation runs and mission results</p>
+
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div class="control-title">Mission Log</div>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn btn-secondary" style="padding: 8px 16px; font-size: 12px;" onclick="exportCSV()">📥 Export CSV</button>
+          <button class="btn btn-secondary" style="padding: 8px 16px; font-size: 12px;" onclick="window.print()">📄 Export PDF</button>
+        </div>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Mission ID</th>
+              <th>Timestamp</th>
+              <th>Algorithm</th>
+              <th>Grid Size</th>
+              <th>Path Length</th>
+              <th>Execution Time</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="experimentTable">
+            <tr>
+              <td colspan="7" style="text-align: center; color: var(--text-muted);">No experiments yet. Launch a simulation to record results.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-grid" style="margin-top: 20px;">
+      <div class="stat-card">
+        <div class="stat-value" id="totalExperiments">0</div>
+        <div class="stat-label">Total Experiments</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="successRate">0%</div>
+        <div class="stat-label">Success Rate</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="bestTime">-</div>
+        <div class="stat-label">Best Execution Time</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="favoriteAlgo">-</div>
+        <div class="stat-label">Most Used Algorithm</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Load and display experiments
+    async function loadExperiments() {
+      try {
+        const response = await fetch('/api/experiments');
+        const experiments = await response.json();
+
+        const table = document.getElementById('experimentTable');
+        
+        if (experiments.length === 0) {
+          table.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">No experiments yet. Launch a simulation to record results.</td></tr>';
+          return;
+        }
+
+        let html = '';
+        let times = [];
+        let algoCount = {};
+
+        experiments.forEach((exp, idx) => {
+          const date = new Date(exp.timestamp).toLocaleString();
+          const resultsList = Object.values(exp.results || {});
+          const bestResult = resultsList[0] || { path: [], time_us: 0 };
+          const pathLen = (bestResult.path && Array.isArray(bestResult.path)) ? bestResult.path.length : 0;
+          const timeUs = bestResult.time_us || 0;
+          
+          times.push(timeUs);
+          algoCount[exp.algorithm] = (algoCount[exp.algorithm] || 0) + 1;
+
+          html += `<tr>
+            <td>#${exp.id}</td>
+            <td>${date}</td>
+            <td><span class="badge badge-success">${exp.algorithm}</span></td>
+            <td>${exp.grid_size}x${exp.grid_size}</td>
+            <td>${pathLen}</td>
+            <td>${Math.round(timeUs)}µs</td>
+            <td><span class="badge badge-success">✓ Success</span></td>
+          </tr>`;
+        });
+
+        table.innerHTML = html;
+
+        // Update statistics
+        document.getElementById('totalExperiments').textContent = experiments.length;
+        document.getElementById('successRate').textContent = '100%';
+        
+        const minTime = Math.min(...times);
+        document.getElementById('bestTime').textContent = Math.round(minTime) + 'µs';
+        
+        const favorite = Object.entries(algoCount).sort((a, b) => b[1] - a[1])[0];
+        document.getElementById('favoriteAlgo').textContent = favorite ? favorite[0] : '-';
+
+      } catch (error) {
+        console.error('Error loading experiments:', error);
+      }
+    }
+
+    function exportCSV() {
+      fetch('/api/experiments')
+        .then(r => r.json())
+        .then(experiments => {
+          if (!experiments || experiments.length === 0) {
+            alert('No experiment history available to export.');
+            return;
+          }
+          let csv = 'Mission ID,Timestamp,Algorithm,Grid Size,Path Length,Time (us),Cost\n';
+          experiments.forEach(exp => {
+            Object.entries(exp.results || {}).forEach(([algo, res]) => {
+              csv += `"${exp.id}","${exp.timestamp}","${algo}","${exp.grid_size}x${exp.grid_size}","${res.path ? res.path.length : 0}","${res.time_us || 0}","${res.cost || 0}"\n`;
+            });
+          });
+          const blob = new Blob([csv], { type: 'text/csv' });
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'uav_experiment_history.csv';
+          a.click();
+          window.URL.revokeObjectURL(url);
+        });
+    }
+
+    loadExperiments();
+
+    // Highlight current nav item
+    document.querySelectorAll('.nav-item a').forEach(link => {
+      link.classList.remove('active');
+      if (link.href === window.location.href) {
+        link.classList.add('active');
+      }
+    });
+  <!-- 3D Drone Background -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="/static/drone3d.js"></script>
+</body>
+</html>

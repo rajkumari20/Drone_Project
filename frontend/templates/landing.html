@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AeroNav AI - Intelligent UAV Path Planning System</title>
+  <link rel="stylesheet" href="/static/aeronav.css">
+</head>
+<body class="landing">
+  <!-- Navigation -->
+  <nav>
+    <div class="nav-logo">⚡ AeroNav AI</div>
+    <ul class="nav-menu">
+      <li class="nav-item"><a href="/" class="active">Home</a></li>
+      <li class="nav-item"><a href="/dashboard">Dashboard</a></li>
+      <li class="nav-item"><a href="/simulation">Simulation</a></li>
+      <li class="nav-item"><a href="/analytics">Analytics</a></li>
+      <li class="nav-item"><a href="/experiments">Experiments</a></li>
+      <li class="nav-item"><a href="/documentation">Documentation</a></li>
+      <li class="nav-item"><a href="/about">About</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1 class="hero-title">🚁 Autonomous UAV Path Planning & Obstacle Avoidance System</h1>
+      <p class="hero-subtitle">
+        AI-powered autonomous navigation using A*, Dijkstra and Greedy Best-First Search algorithms 
+        with real-time weather simulation and intelligent obstacle avoidance.
+      </p>
+      
+      <div class="hero-buttons">
+        <a href="/simulation" class="btn btn-primary">🚀 Launch Simulation</a>
+        <a href="/index" class="btn btn-primary">🖥️ Full Simulator</a>
+        <a href="/documentation" class="btn btn-secondary">📖 Documentation</a>
+        <a href="/analytics" class="btn btn-secondary">📊 Compare Algorithms</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3D Drone Background -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="/static/drone3d.js"></script>
+
+  <script>
+    // Highlight current nav item
+    document.querySelectorAll('.nav-item a').forEach(link => {
+      link.classList.remove('active');
+      if (link.href === window.location.href) {
+        link.classList.add('active');
+      }
+    });
+  </script>
+</body>
+</html>

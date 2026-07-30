@@ -1,4 +1,3 @@
-numpy
-matplotlib
-pybullet
-pygame
+numpy>=1.24.0
+pygame>=2.4.0
+Flask>=2.0.0

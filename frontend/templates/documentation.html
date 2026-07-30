@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Documentation - AeroNav AI</title>
+  <link rel="stylesheet" href="/static/aeronav.css">
+</head>
+<body class="dashboard">
+  <!-- Navigation -->
+  <nav>
+    <div class="nav-logo">⚡ AeroNav AI</div>
+    <ul class="nav-menu">
+      <li class="nav-item"><a href="/">Home</a></li>
+      <li class="nav-item"><a href="/dashboard">Dashboard</a></li>
+      <li class="nav-item"><a href="/simulation">Simulation</a></li>
+      <li class="nav-item"><a href="/analytics">Analytics</a></li>
+      <li class="nav-item"><a href="/experiments">Experiments</a></li>
+      <li class="nav-item"><a href="/documentation" class="active">Documentation</a></li>
+      <li class="nav-item"><a href="/about">About</a></li>
+    </ul>
+  </nav>
+
+  <div class="dashboard-container">
+    <h1 class="page-title">📖 Documentation</h1>
+    <p class="page-subtitle">Complete guide to AeroNav AI path planning system</p>
+
+    <div class="card" style="margin-bottom: 20px;">
+      <h2 style="color: var(--primary-cyan); margin-bottom: 16px; font-size: 24px;">🎯 Project Overview</h2>
+      <p style="margin-bottom: 16px;">
+        <strong>AeroNav AI</strong> is an intelligent UAV path planning and obstacle avoidance simulation system developed for the MCA Major Project. 
+        It demonstrates three competing AI search algorithms working in real-time on a 2D grid environment with dynamic obstacles and weather simulation.
+      </p>
+      <p style="margin-bottom: 16px;">
+        The system is designed for research and educational purposes, showcasing how autonomous vehicles can navigate complex environments 
+        while optimizing for speed, efficiency, and path quality.
+      </p>
+    </div>
+
+    <div class="card" style="margin-bottom: 20px;">
+      <h2 style="color: var(--primary-cyan); margin-bottom: 16px; font-size: 24px;">🧠 Algorithms Implemented</h2>
+      
+      <div style="margin-bottom: 24px;">
+        <h3 style="color: var(--secondary-lime); margin-bottom: 8px;">1. A* Search</h3>
+        <p style="margin-bottom: 8px;"><strong>Formula:</strong> f(n) = g(n) + h(n)</p>
+        <ul style="margin-left: 24px; margin-bottom: 16px;">
+          <li>g(n) = Actual cost from start to node n</li>
+          <li>h(n) = Manhattan distance heuristic to goal</li>
+          <li>f(n) = Estimated total path cost</li>
+        </ul>
+        <p><strong>Benefits:</strong> Optimal, efficient, balances cost and direction</p>
+      </div>
+
+      <div style="margin-bottom: 24px;">
+        <h3 style="color: var(--secondary-lime); margin-bottom: 8px;">2. Dijkstra's Algorithm</h3>
+        <p style="margin-bottom: 8px;"><strong>Formula:</strong> f(n) = g(n)</p>
+        <ul style="margin-left: 24px; margin-bottom: 16px;">
+          <li>Explores based on actual accumulated cost only</li>
+          <li>No heuristic guidance (explores 360°)</li>
+          <li>Guarantees optimal path</li>
+        </ul>
+        <p><strong>Benefits:</strong> Guaranteed optimal, explores uniformly</p>
+      </div>
+
+      <div>
+        <h3 style="color: var(--secondary-lime); margin-bottom: 8px;">3. Greedy Best-First Search</h3>
+        <p style="margin-bottom: 8px;"><strong>Formula:</strong> f(n) = h(n)</p>
+        <ul style="margin-left: 24px; margin-bottom: 16px;">
+          <li>Purely heuristic-driven</li>
+          <li>Ignores actual cost (fast but suboptimal)</li>
+          <li>Minimal node expansion</li>
+        </ul>
+        <p><strong>Benefits:</strong> Fastest execution, lowest memory usage</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 20px;">
+      <h2 style="color: var(--primary-cyan); margin-bottom: 16px; font-size: 24px;">🚀 Getting Started</h2>
+      <ol style="margin-left: 24px; line-height: 2;">
+        <li><strong>Launch Simulation:</strong> Click "Start Mission" in the Simulation page</li>
+        <li><strong>Configure Environment:</strong> Set grid size, obstacle density, and weather</li>
+        <li><strong>Select Algorithms:</strong> Choose which algorithms to run</li>
+        <li><strong>Run Mission:</strong> Execute pathfinding and compare results in real-time</li>
+        <li><strong>Analyze Results:</strong> View performance metrics in Analytics page</li>
+      </ol>
+    </div>
+
+    <div class="card" style="margin-bottom: 20px;">
+      <h2 style="color: var(--primary-cyan); margin-bottom: 16px; font-size: 24px;">⚙️ System Architecture</h2>
+      <ul style="margin-left: 24px; line-height: 2;">
+        <li><strong>Frontend:</strong> HTML5, CSS3, JavaScript Canvas, Chart.js</li>
+        <li><strong>Backend:</strong> Python Flask REST API</li>
+        <li><strong>Pathfinding:</strong> Pure Python implementation with heapq</li>
+        <li><strong>Visualization:</strong> Web Canvas + Pygame Desktop</li>
+        <li><strong>Environment:</strong> NumPy for grid and cost map calculations</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2 style="color: var(--primary-cyan); margin-bottom: 16px; font-size: 24px;">📱 Applications</h2>
+      <ul style="margin-left: 24px; line-height: 2;">
+        <li>🚁 Autonomous drone navigation</li>
+        <li>🤖 Robot path planning</li>
+        <li>🗺️ GPS route optimization</li>
+        <li>🎮 Game AI and NPC pathfinding</li>
+        <li>🛰️ Space probe navigation</li>
+        <li>🏭 Warehouse automation</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    // Highlight current nav item
+    document.querySelectorAll('.nav-item a').forEach(link => {
+      link.classList.remove('active');
+      if (link.href === window.location.href) {
+        link.classList.add('active');
+      }
+    });
+  <!-- 3D Drone Background -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="/static/drone3d.js"></script>
+</body>
+</html>

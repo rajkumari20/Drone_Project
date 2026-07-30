@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulation - AeroNav AI</title>
+  <link rel="stylesheet" href="/static/aeronav.css">
+</head>
+<body class="simulation">
+  <!-- Navigation -->
+  <nav>
+    <div class="nav-logo">⚡ AeroNav AI</div>
+    <ul class="nav-menu">
+      <li class="nav-item"><a href="/">Home</a></li>
+      <li class="nav-item"><a href="/dashboard">Dashboard</a></li>
+      <li class="nav-item"><a href="/simulation" class="active">Simulation</a></li>
+      <li class="nav-item"><a href="/analytics">Analytics</a></li>
+      <li class="nav-item"><a href="/experiments">Experiments</a></li>
+      <li class="nav-item"><a href="/documentation">Documentation</a></li>
+      <li class="nav-item"><a href="/about">About</a></li>
+    </ul>
+  </nav>
+
+  <!-- Main Simulation Layout -->
+  <div class="simulation-layout">
+    <!-- LEFT: Control Panel -->
+    <div class="control-panel">
+      <h2 style="margin-bottom: 20px; color: var(--primary-cyan); font-size: 18px;">🎮 Mission Control</h2>
+
+      <!-- Mission Configuration -->
+      <div class="control-section">
+        <div class="control-title">Mission Configuration</div>
+        
+        <div class="form-group">
+          <label class="form-label">Grid Size</label>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-secondary" style="flex: 1; padding: 10px;" onclick="setGridSize(20)">20x20</button>
+            <button class="btn btn-secondary" style="flex: 1; padding: 10px;" onclick="setGridSize(40)">40x40</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Obstacle Density</label>
+          <input type="range" min="0" max="100" value="25" class="slider" id="obstacleDensity">
+          <span style="font-size: 12px; color: var(--text-muted);">Density: <span id="densityValue">25</span>%</span>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-label" style="margin: 0;">
+            <input type="checkbox" id="weatherToggle" checked>
+            <span style="margin-left: 8px;">Enable Weather Simulation</span>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-label" style="margin: 0;">
+            <input type="checkbox" id="randomMaze">
+            <span style="margin-left: 8px;">Random Maze Generation</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Algorithm Selection -->
+      <div class="control-section">
+        <div class="control-title">Algorithm Selection</div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <label class="checkbox-label" style="margin: 0;">
+            <input type="checkbox" class="algo-select" value="A* Search" checked>
+            <span>A*</span>
+          </label>
+          <label class="checkbox-label" style="margin: 0;">
+            <input type="checkbox" class="algo-select" value="Dijkstra" checked>
+            <span>Dijkstra</span>
+          </label>
+          <label class="checkbox-label" style="margin: 0;">
+            <input type="checkbox" class="algo-select" value="Greedy BFS" checked>
+            <span>Greedy BFS</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="control-section">
+        <div class="control-title">Mission Control</div>
+        
+        <button class="btn btn-success" style="width: 100%; margin-bottom: 8px;" id="btnStart">🚀 Start Mission</button>
+        <button class="btn btn-primary" style="width: 100%; margin-bottom: 8px;" id="btnGenerate">🔄 Generate Environment</button>
+        <button class="btn btn-secondary" style="width: 100%; margin-bottom: 8px;" id="btnClear">🗑️ Clear Map</button>
+        <button class="btn btn-secondary" style="width: 100%; opacity: 0.6;" id="btnPygame" title="3-drone animation runs directly in-browser ✅">🎨 In-Browser Simulation</button>
+      </div>
+
+      <!-- Interaction Mode -->
+      <div class="control-section">
+        <div class="control-title">Interaction Mode</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;">
+          <button class="btn btn-primary" data-mode="GOAL" style="padding: 8px; font-size: 11px;">📍 Goal</button>
+          <button class="btn btn-primary" data-mode="START" style="padding: 8px; font-size: 11px;">🟢 Start</button>
+          <button class="btn btn-primary" data-mode="OBSTACLE" style="padding: 8px; font-size: 11px;">🧱 Obstacle</button>
+        </div>
+      </div>
+
+      <!-- Visualization Options -->
+      <div class="control-section">
+        <div class="control-title">Display Options</div>
+        
+        <label class="checkbox-label" style="margin: 0;">
+          <input type="checkbox" id="chkShowExplored" checked>
+          <span style="margin-left: 8px;">Show Explored Nodes</span>
+        </label>
+        <label class="checkbox-label" style="margin: 0;">
+          <input type="checkbox" id="chkShowStorms" checked>
+          <span style="margin-left: 8px;">Show Storm Zones</span>
+        </label>
+        <label class="checkbox-label" style="margin: 8px 0 0 0;">
+          <input type="checkbox" id="chkAnimatePath">
+          <span style="margin-left: 8px;">Animate Paths</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- CENTER: Grid Canvas -->
+    <div class="grid-canvas">
+      <canvas id="gridCanvas"></canvas>
+      <div id="canvasInfo" style="margin-top: 16px; color: var(--text-secondary); font-size: 14px;">Click on grid to set start/goal</div>
+    </div>
+
+    <!-- RIGHT: Mission Info & Results -->
+    <div class="sidebar-panel">
+      <h2 style="margin-bottom: 20px; color: var(--primary-cyan); font-size: 18px;">📡 Mission Status</h2>
+
+      <!-- Mission Information -->
+      <div class="control-section">
+        <div class="control-title">Flight Data</div>
+        
+        <div style="font-size: 13px;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+            <span>Start Position</span>
+            <span id="startPos" style="color: var(--primary-cyan);">(0, 0)</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+            <span>Goal Position</span>
+            <span id="goalPos" style="color: var(--secondary-lime);">(18, 18)</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+            <span>Battery Level</span>
+            <span id="battery">100%</span>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span>Mission Status</span>
+            <span id="status" style="color: var(--text-muted);">Ready</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Algorithm Results -->
+      <div class="control-section">
+        <div class="control-title">Results</div>
+        <div id="results" style="font-size: 12px;">
+          <p style="color: var(--text-muted);">Run a mission to see results</p>
+        </div>
+      </div>
+
+      <!-- Performance Metrics -->
+      <div class="control-section">
+        <div class="control-title">Performance</div>
+        <table class="data-table" style="font-size: 11px;">
+          <tbody id="performanceTable">
+            <tr>
+              <td colspan="2" style="color: var(--text-muted);">No data yet</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D Drone Background -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="/static/drone3d.js"></script>
+  <script src="/static/aeronav-simulation.js"></script>
+</body>
+</html>

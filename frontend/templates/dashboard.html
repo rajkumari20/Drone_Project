@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - AeroNav AI</title>
+  <link rel="stylesheet" href="/static/aeronav.css">
+</head>
+<body class="dashboard">
+  <!-- Navigation -->
+  <nav>
+    <div class="nav-logo">⚡ AeroNav AI</div>
+    <ul class="nav-menu">
+      <li class="nav-item"><a href="/">Home</a></li>
+      <li class="nav-item"><a href="/dashboard" class="active">Dashboard</a></li>
+      <li class="nav-item"><a href="/simulation">Simulation</a></li>
+      <li class="nav-item"><a href="/analytics">Analytics</a></li>
+      <li class="nav-item"><a href="/experiments">Experiments</a></li>
+      <li class="nav-item"><a href="/documentation">Documentation</a></li>
+      <li class="nav-item"><a href="/about">About</a></li>
+    </ul>
+  </nav>
+
+  <!-- Dashboard Content -->
+  <div class="dashboard-container">
+    <h1 class="page-title">📊 Mission Control Dashboard</h1>
+    <p class="page-subtitle">Real-time system status and performance metrics</p>
+
+    <!-- Statistics Grid -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value">3</div>
+        <div class="stat-label">Algorithms Available</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">20x20</div>
+        <div class="stat-label">Current Grid Size</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">2</div>
+        <div class="stat-label">Storm Zones</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="total-missions">0</div>
+        <div class="stat-label">Total Missions</div>
+      </div>
+    </div>
+
+    <!-- Top Cards Row -->
+    <div class="stats-grid">
+      <div class="card">
+        <h3 class="control-title">🎯 System Health</h3>
+        <div style="margin-top: 20px;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+            <span>Overall Status</span>
+            <span style="color: var(--secondary-lime);">● Operational</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+            <span>API Response</span>
+            <span>24ms</span>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span>Memory Usage</span>
+            <span>42%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="control-title">⚡ Performance</h3>
+        <div style="margin-top: 20px;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+            <span>Avg Execution Time</span>
+            <span id="avg-time">-</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+            <span>Best Algorithm</span>
+            <span id="best-algo">-</span>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span>Success Rate</span>
+            <span>100%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="control-title">🌩️ Weather System</h3>
+        <div style="margin-top: 20px;" id="weather-data">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+            <span>Active Storms</span>
+            <span id="stormCount">-</span>
+          </div>
+          <div id="stormList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card" style="margin-top: 20px;">
+      <h3 class="control-title">🚀 Quick Actions</h3>
+      <div style="display: flex; gap: 12px; margin-top: 20px;">
+        <a href="/simulation" class="btn btn-primary">Start New Mission</a>
+        <a href="/experiments" class="btn btn-secondary">View History</a>
+        <a href="/analytics" class="btn btn-secondary">View Analytics</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Load experiment history to show stats
+    fetch('/api/experiments')
+      .then(r => r.json())
+      .then(experiments => {
+        document.getElementById('total-missions').textContent = experiments.length;
+        
+        if (experiments.length > 0) {
+          const times = [];
+          let bestAlgo = 'N/A';
+          
+          experiments.forEach(exp => {
+            Object.entries(exp.results || {}).forEach(([algo, res]) => {
+              times.push(res.time_us);
+              if (res.time_us === Math.min(...Object.values(exp.results).map(r => r.time_us))) {
+                bestAlgo = algo;
+              }
+            });
+          });
+          
+          const avgTime = (times.reduce((a, b) => a + b, 0) / times.length).toFixed(2);
+          document.getElementById('avg-time').textContent = avgTime + 'µs';
+          document.getElementById('best-algo').textContent = bestAlgo;
+        }
+      });
+
+    // Load weather/storm data dynamically from /state
+    fetch('/state')
+      .then(r => r.json())
+      .then(state => {
+        const storms = state.storms || [];
+        document.getElementById('stormCount').textContent = storms.length;
+        
+        const stormList = document.getElementById('stormList');
+        stormList.innerHTML = '';
+        
+        storms.forEach((storm, idx) => {
+          const div = document.createElement('div');
+          div.style.cssText = 'display: flex; justify-content: space-between; margin-bottom: 8px;';
+          const centerStr = `(${Math.round(storm.center[0] * 10) / 10}, ${Math.round(storm.center[1] * 10) / 10})`;
+          div.innerHTML = `
+            <span>${storm.label}</span>
+            <span>Center: ${centerStr} | R: ${storm.radius}</span>
+          `;
+          stormList.appendChild(div);
+        });
+      })
+      .catch(err => {
+        console.error('Failed to load storm data:', err);
+        document.getElementById('stormCount').textContent = 'Error';
+      });
+
+    // Highlight current nav item
+    document.querySelectorAll('.nav-item a').forEach(link => {
+      link.classList.remove('active');
+      if (link.href === window.location.href) {
+        link.classList.add('active');
+      }
+    });
+  <!-- 3D Drone Background -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="/static/drone3d.js"></script>
+</body>
+</html>

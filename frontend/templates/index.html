@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>🚁 UAV Path Planning Simulator</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div class="header-content">
+        <div class="title-section">
+          <h1>🚁 Autonomous UAV Path Planning</h1>
+          <p class="subtitle">Real-time AI search algorithm comparison — A*, Dijkstra, Greedy BFS</p>
+        </div>
+        <div class="status-badge">Flask Server</div>
+      </div>
+    </header>
+
+    <main>
+      <div class="canvas-container">
+        <canvas id="gridCanvas"></canvas>
+        <div class="canvas-info" id="canvasInfo"></div>
+      </div>
+
+      <aside class="panel">
+        <!-- Mode Controls -->
+        <section class="control-section">
+          <h3>Grid Editing</h3>
+          <div class="button-group">
+            <button id="btnGoal" class="btn btn-primary">📍 Set Goal</button>
+            <button id="btnStart" class="btn btn-primary">🟢 Set Start</button>
+            <button id="btnObstacle" class="btn btn-primary">🧱 Draw/Erase</button>
+          </div>
+          <div class="button-group">
+            <button id="btnClear" class="btn btn-secondary">Clear Map</button>
+            <button id="btnMaze" class="btn btn-secondary">Generate Maze</button>
+          </div>
+        </section>
+
+        <!-- Options -->
+        <section class="control-section">
+          <h3>Options</h3>
+          <label class="checkbox-label">
+            <input type="checkbox" id="chkShowExplored" checked>
+            Show Explored Nodes
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="chkShowWeather">
+            Show Storm Zones
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="chkAnimatePath">
+            Animate Paths
+          </label>
+        </section>
+
+        <!-- Execute -->
+        <section class="control-section">
+          <button id="btnRun" class="btn btn-success">⚡ Run Algorithms</button>
+          <p class="hint">Click to run all three algorithms and compare</p>
+        </section>
+
+        <!-- Pygame Simulator -->
+        <section class="control-section">
+          <h3>Advanced</h3>
+          <button id="btnPygame" class="btn btn-pygame">🎮 Launch Pygame Simulator</button>
+          <p class="hint">Opens interactive desktop visualizer with animations</p>
+        </section>
+
+        <!-- Results -->
+        <section class="results-section">
+          <h3>Comparison Results</h3>
+          <div id="metrics" class="metrics"></div>
+        </section>
+
+        <!-- Legend -->
+        <section class="legend-section">
+          <h3>Legend</h3>
+          <div class="legend">
+            <div class="legend-item"><span class="swatch a"></span> A* Search (Optimal)</div>
+            <div class="legend-item"><span class="swatch d"></span> Dijkstra (Safe)</div>
+            <div class="legend-item"><span class="swatch g"></span> Greedy BFS (Fast)</div>
+            <div class="legend-item"><span class="swatch s"></span> Start Position</div>
+            <div class="legend-item"><span class="swatch e"></span> Goal Position</div>
+            <div class="legend-item"><span class="swatch o"></span> Obstacles</div>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <footer>
+      <small>🚀 Interactive web simulator | Compare pathfinding algorithms in real-time</small>
+    </footer>
+  </div>
+
+  <!-- 3D Drone Background -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="/static/drone3d.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
